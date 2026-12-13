@@ -1,4 +1,7 @@
 ---
+import { dateLabels } from '../../lib/dates';
+import Text from '../../components/Text.astro';
+import 'katex/dist/katex.min.css';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../../consts';
@@ -27,9 +30,9 @@ const { title, description, pubDate, labels } = post.data;
   <div class="container article-layout">
     <div class:list={['article-grid', { 'has-toc': tocHeadings.length > 0 }]}>
       {tocHeadings.length > 0 && (
-        <aside class="toc-card" aria-label="文章目录">
-          <span class="section-kicker">目录</span>
-          <nav class="toc-nav">
+        <aside class="toc-card" aria-label="Table of contents" data-zh-label="文章目录">
+          <span class="section-kicker"><Text en="Contents" zh="目录" /></span>
+          <nav class="toc-nav" lang="zh-CN">
             {tocHeadings.map((heading) => (
               <a class:list={['toc-link', `depth-${heading.depth}`]} href={`#${heading.slug}`}>{heading.text}</a>
             ))}
@@ -38,20 +41,20 @@ const { title, description, pubDate, labels } = post.data;
       )}
 
       <article class="article-shell content-card">
-        <h1>{title}</h1>
+        <h1 lang="zh-CN">{title}</h1>
         <div class="post-meta-block">
-          <p class="post-meta">{pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          <p class="post-meta"><Text {...dateLabels(pubDate)} /></p>
           {labels.length > 0 && (
-            <div class="label-list" aria-label="文章标签">
+            <div class="label-list" aria-label="Article tags" data-zh-label="文章标签">
               {labels.map((label) => <span class="label-pill">{label}</span>)}
             </div>
           )}
         </div>
-        <div class="post-content">
+        <div class="post-content" lang="zh-CN">
           <Content />
         </div>
 
-        <p class="back-link"><a href="/blog">← 返回文章列表</a></p>
+        <p class="back-link"><a href="/blog"><Text en="← Back to the blog" zh="← 返回文章列表" /></a></p>
       </article>
     </div>
   </div>
@@ -82,10 +85,6 @@ const { title, description, pubDate, labels } = post.data;
     max-height: calc(100vh - 7rem);
     overflow: auto;
     padding: 0.85rem 0.95rem;
-    border: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--background-color) 92%, var(--nice-div-color) 8%);
-    box-shadow: 0 10px 24px rgba(20, 20, 20, 0.035);
   }
 
   .toc-card .section-kicker {
@@ -169,7 +168,6 @@ const { title, description, pubDate, labels } = post.data;
     white-space: nowrap;
     text-overflow: ellipsis;
     padding: 0.08rem 0.42rem;
-    border: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--nice-div-color) 74%, transparent);
     color: var(--text-secondary);
@@ -224,7 +222,6 @@ const { title, description, pubDate, labels } = post.data;
     max-height: 60vh;
     object-fit: contain;
     margin: 1.4em auto;
-    border: 1px solid var(--border-color);
     border-radius: 18px;
     background: color-mix(in srgb, var(--background-color) 92%, var(--nice-div-color) 8%);
   }

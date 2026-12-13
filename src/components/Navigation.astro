@@ -1,4 +1,5 @@
 ---
+import Text from './Text.astro';
 import { SITE_TITLE } from '../consts';
 
 interface Props {
@@ -8,17 +9,17 @@ interface Props {
 const { currentPath = '/' } = Astro.props;
 
 const navItems = [
-  { href: '/', label: '首页', active: currentPath === '/' },
-  { href: '/about', label: '关于', active: currentPath === '/about' },
-  { href: '/publication', label: '发表', active: currentPath.startsWith('/publication') },
-  { href: '/blog', label: '文章', active: currentPath.startsWith('/blog') },
+  { href: '/', label: 'Home', zh: '首页', active: currentPath === '/' },
+  { href: '/about', label: 'About', zh: '关于', active: currentPath === '/about' },
+  { href: '/publication', label: 'Publications', zh: '发表', active: currentPath.startsWith('/publication') },
+  { href: '/blog', label: 'Blog', zh: '文章', active: currentPath.startsWith('/blog') },
 ];
 ---
 
 <header class="site-nav-wrapper">
-  <nav class="site-nav" aria-label="主导航">
-    <a href="/" class="brand-lockup" aria-label={`${SITE_TITLE} 首页`}>
-      <img src="/img/logo.png" alt="" class="brand-mark" aria-hidden="true" />
+  <nav class="site-nav" aria-label="Main navigation" data-zh-label="主导航">
+    <a href="/" class="brand-lockup" aria-label={`${SITE_TITLE} home`} data-zh-label={`${SITE_TITLE} 首页`}>
+      <img src="/img/avatar.jpg" alt="" class="brand-mark" aria-hidden="true" />
       <span class="brand-copy">
         <span class="brand-title">SkyWalker</span>
       </span>
@@ -27,12 +28,16 @@ const navItems = [
     <div class="nav-pill" role="list">
       {navItems.map((item) => (
         <a href={item.href} class:list={['nav-link', { active: item.active }]} aria-current={item.active ? 'page' : undefined}>
-          <span>{item.label}</span>
+          <Text en={item.label} zh={item.zh} />
         </a>
       ))}
     </div>
 
-    <button type="button" class="theme-toggle" aria-label="切换主题">
+    <button type="button" class="language-toggle" aria-label="Switch to Chinese" data-zh-label="切换至英文">
+      <span data-lang="en" lang="zh-CN">中文</span>
+      <span data-lang="zh" lang="en">EN</span>
+    </button>
+    <button type="button" class="theme-toggle" aria-label="Toggle theme" data-zh-label="切换主题">
       <span class="theme-icon sun" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false" role="img">
           <path d="M12 6.9a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2Z"></path>
@@ -63,14 +68,13 @@ const navItems = [
     right: 0;
     z-index: 100;
     padding: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--border-color) 82%, transparent);
     background: color-mix(in srgb, var(--background-color) 88%, transparent);
     backdrop-filter: blur(10px) saturate(115%);
     transition: background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
   }
 
   .site-nav-wrapper.is-scrolled {
-    box-shadow: 0 8px 18px rgba(15, 15, 15, 0.05);
+    box-shadow: 0 1px var(--border-color);
   }
 
   .site-nav {
@@ -112,7 +116,6 @@ const navItems = [
     flex: 0 0 auto;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid color-mix(in srgb, var(--border-color) 82%, transparent);
   }
 
   .brand-copy {
@@ -163,39 +166,55 @@ const navItems = [
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
   }
 
-  .nav-link span {
+  .language-toggle {
     position: relative;
-    z-index: 1;
+    margin-left: auto;
+    min-width: 2.5rem;
+    height: 2.25rem;
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
+  .language-toggle:is(:hover, :focus-visible) {
+    color: var(--text-primary);
+  }
+
+  .language-toggle::after,
   .nav-link::after {
     content: '';
     position: absolute;
-    inset: auto 0.75rem 0.28rem;
-    height: 2px;
+    inset: auto 0.3rem 0.28rem;
+    height: 1px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--text-primary) 75%, transparent);
-    opacity: 0;
-    transform: scaleX(0.55);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform var(--line-duration) ease-out;
   }
 
   .nav-link:hover {
-    background: color-mix(in srgb, var(--nice-div-color) 55%, transparent);
     color: var(--text-primary);
     box-shadow: none;
     transform: none;
   }
 
+  .language-toggle::after {
+    inset-inline: 0.4rem;
+  }
+
+  .language-toggle:is(:hover, :focus-visible)::after,
   .nav-link:hover::after,
+  .nav-link:focus-visible::after,
   .nav-link.active::after {
-    opacity: 1;
     transform: scaleX(1);
   }
 
   .nav-link.active {
     color: var(--text-primary);
-    background: color-mix(in srgb, var(--nice-div-color) 42%, transparent);
     box-shadow: none;
   }
 
@@ -212,7 +231,6 @@ const navItems = [
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-left: auto;
     box-shadow: none;
   }
 
@@ -279,9 +297,9 @@ const navItems = [
     }
 
     .nav-link {
-      flex: 1 1 calc(20% - 0.2rem);
+      flex: 1 1 auto;
       min-width: 0;
-      padding-inline: 0.7rem;
+      padding-inline: 0.3rem;
     }
   }
 
@@ -299,24 +317,19 @@ const navItems = [
       display: none;
     }
 
-    .nav-pill {
-      flex-wrap: wrap;
-    }
-
     .nav-link {
-      flex: 1 1 calc(50% - 0.2rem);
+      font-size: 0.84rem;
     }
 
-    .theme-toggle {
-      margin-left: auto;
-    }
+
   }
 </style>
 
 <script>
   function initTheme() {
     const html = document.documentElement;
-    const storedTheme = localStorage.getItem('theme');
+    let storedTheme = null;
+    try { storedTheme = localStorage.getItem('theme'); } catch {}
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
     if (storedTheme === 'dark' || (storedTheme === null && prefersDark)) {
@@ -336,7 +349,7 @@ const navItems = [
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       
       html.setAttribute('data-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
+      try { localStorage.setItem('theme', newTheme); } catch {}
       document.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: newTheme } }));
     });
   }

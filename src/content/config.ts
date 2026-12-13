@@ -19,6 +19,13 @@ const publication = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    en: z.object({
+      title: z.string(),
+      description: z.string(),
+      affiliation: z.string().optional(),
+    }).optional(),
+    venueZh: z.string().optional(),
+    venueDetailZh: z.string().optional(),
     authors: z.array(z.string()).default([]),
     affiliation: z.string().optional(),
     venue: z.string().optional(),

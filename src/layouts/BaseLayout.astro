@@ -1,18 +1,20 @@
 ---
-import Navigation from '../components/Navigation.astro';
 import ParticleBackground from '../components/ParticleBackground.astro';
+import Navigation from '../components/Navigation.astro';
 import '../styles/global.css';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_DESCRIPTION_ZH } from '../consts';
 
 interface Props {
   title: string;
+  titleZh?: string;
   description?: string;
   currentPath?: string;
 }
 
 const { 
-  title, 
-  description = '一个持续写作的个人站点',
+  title,
+  titleZh = title,
+  description = SITE_DESCRIPTION,
   currentPath = Astro.url.pathname
 } = Astro.props;
 
@@ -20,11 +22,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toStri
 ---
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content={description}>
+  <meta name="description" content={description} data-en={description} data-zh={description === SITE_DESCRIPTION ? SITE_DESCRIPTION_ZH : description}>
   <meta property="og:type" content="website">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
@@ -32,10 +34,13 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toStri
   <meta property="og:url" content={canonicalUrl}>
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href={canonicalUrl}>
-  <title>{title}</title>
-  <link rel="icon" type="image/png" href="/img/logo.png">
+  <title data-en={title} data-zh={titleZh}>{title}</title>
+  <link rel="icon" type="image/jpeg" href="/img/avatar.jpg">
   <script is:inline>
     try {
+      if (localStorage.getItem('lang') === 'zh-CN') {
+        document.documentElement.lang = 'zh-CN';
+      }
       var t = localStorage.getItem('theme');
       if (t === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -53,41 +58,32 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toStri
     <slot />
   </main>
 
-  <script is:inline>
-    document.addEventListener('DOMContentLoaded', function() {
-      var el = document.querySelector('.container');
-      if (el) {
-        el.classList.add('fade-up');
-        requestAnimationFrame(function() { el.classList.add('is-visible'); });
-      }
+  <script>
+    const root = document.documentElement;
+    const toggle = document.querySelector<HTMLButtonElement>('.language-toggle')!;
+    const title = document.querySelector('title')!;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')!;
 
-      var supportsFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (!supportsFinePointer) return;
-
-      var surfaces = document.querySelectorAll('.interactive-surface');
-      surfaces.forEach(function(surface) {
-        surface.addEventListener('pointermove', function(event) {
-          var rect = surface.getBoundingClientRect();
-          var x = event.clientX - rect.left;
-          var y = event.clientY - rect.top;
-          var percentX = (x / rect.width) * 100;
-          var percentY = (y / rect.height) * 100;
-          var tiltY = ((percentX - 50) / 50) * 2;
-          var tiltX = ((50 - percentY) / 50) * 2;
-
-          surface.style.setProperty('--pointer-x', percentX + '%');
-          surface.style.setProperty('--pointer-y', percentY + '%');
-          surface.style.setProperty('--spotlight-opacity', '1');
-          surface.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
-          surface.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
-        });
-
-        surface.addEventListener('pointerleave', function() {
-          surface.style.setProperty('--spotlight-opacity', '0');
-          surface.style.setProperty('--tilt-x', '0deg');
-          surface.style.setProperty('--tilt-y', '0deg');
-        });
+    function applyLanguage(lang: string) {
+      root.lang = lang;
+      const key = lang === 'en' ? 'en' : 'zh';
+      document.title = title.dataset[key]!;
+      description.content = description.dataset[key]!;
+      document.querySelectorAll<HTMLElement>('[data-zh-label]').forEach((element) => {
+        element.dataset.enLabel ??= element.getAttribute('aria-label')!;
+        element.setAttribute('aria-label', element.dataset[key + 'Label']!);
       });
+    }
+
+    applyLanguage(root.lang);
+    toggle.addEventListener('click', () => {
+      applyLanguage(root.lang === 'en' ? 'zh-CN' : 'en');
+      try { localStorage.setItem('lang', root.lang); } catch {}
+    });
+    window.addEventListener('pageshow', () => {
+      try {
+        applyLanguage(localStorage.getItem('lang') === 'zh-CN' ? 'zh-CN' : 'en');
+      } catch {}
     });
   </script>
 </body>

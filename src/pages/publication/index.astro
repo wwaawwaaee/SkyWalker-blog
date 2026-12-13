@@ -1,4 +1,5 @@
 ---
+import Text from '../../components/Text.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
@@ -10,19 +11,19 @@ const publications = (await getCollection('publication', ({ data }) => !data.dra
 );
 ---
 
-<BaseLayout title={`发表 - ${SITE_TITLE}`} description={SITE_DESCRIPTION} currentPath="/publication">
+<BaseLayout title={`Publications - ${SITE_TITLE}`} titleZh={`发表 - ${SITE_TITLE}`} description={SITE_DESCRIPTION} currentPath="/publication">
   <div class="container publication-layout">
     <section class="publication-intro content-card">
-      <span class="section-kicker">Publication</span>
-      <h1>发表与出版</h1>
-      <p>这里会收录以后更正式的输出，比如论文、刊物文章、专题专栏、会议摘要，或者适合长期引用的完整作品。</p>
+      <span class="section-kicker"><Text en="Research" zh="研究" /></span>
+      <h1><Text en="Publications" zh="发表与出版" /></h1>
+      <p><Text en="Papers, articles, conference abstracts, and other work intended for long-term reference." zh="这里会收录以后更正式的输出，比如论文、刊物文章、专题专栏、会议摘要，或者适合长期引用的完整作品。" /></p>
     </section>
 
     <section class="publication-list content-card">
       {publications.map((item) => (
         <article class="publication-item">
           <div class="publication-body">
-            <h2>{item.data.title}</h2>
+            <h2><Text en={item.data.en?.title ?? item.data.title} zh={item.data.title} /></h2>
             {item.data.authors.length > 0 && (
               <p class="publication-authors">
                 {item.data.authors.map((author, authorIndex) => (
@@ -33,19 +34,19 @@ const publications = (await getCollection('publication', ({ data }) => !data.dra
                 ))}
               </p>
             )}
-            {item.data.affiliation && <p class="publication-affiliation">{item.data.affiliation}</p>}
-            {item.data.venue && <p class="publication-venue"><em>{item.data.venue}</em>{item.data.venueDetail ? ` · ${item.data.venueDetail}` : ''}</p>}
-            <p class="publication-description">{item.data.description}</p>
+            {item.data.affiliation && <p class="publication-affiliation"><Text en={item.data.en?.affiliation ?? item.data.affiliation} zh={item.data.affiliation} /></p>}
+            {item.data.venue && <p class="publication-venue"><em><Text en={item.data.venue} zh={item.data.venueZh ?? item.data.venue} /></em>{item.data.venueDetail && <> · <Text en={item.data.venueDetail} zh={item.data.venueDetailZh ?? item.data.venueDetail} /></>}</p>}
+            <p class="publication-description"><Text en={item.data.en?.description ?? item.data.description} zh={item.data.description} /></p>
             <div class="publication-actions">
-              {item.data.blogLink && <a href={item.data.blogLink}>博客解读</a>}
-              {item.data.officialLink && <a href={item.data.officialLink}>官方链接</a>}
+              {item.data.blogLink && <a href={item.data.blogLink}><Text en="Read the post" zh="博客解读" /></a>}
+              {item.data.officialLink && <a href={item.data.officialLink}><Text en="Official link" zh="官方链接" /></a>}
             </div>
           </div>
         </article>
       ))}
     </section>
 
-    <p class="publication-back-link"><a href="/">← 返回首页</a></p>
+    <p class="publication-back-link"><a href="/"><Text en="← Back home" zh="← 返回首页" /></a></p>
   </div>
 </BaseLayout>
 

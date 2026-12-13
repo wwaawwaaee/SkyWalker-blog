@@ -1,4 +1,7 @@
 ---
+import { dateLabels } from '../lib/dates';
+import Text from '../components/Text.astro';
+import '@fontsource-variable/caveat';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
@@ -36,20 +39,19 @@ const publicationEntries = (await getCollection('publication', ({ data }) => !da
 const publicationCount = publicationEntries.length;
 const latestPublications = publicationEntries.slice(0, 4);
 const homepagePublications = latestPublications.map((item) => {
-  const metadata = [
-    item.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
-    item.data.venue,
-    item.data.venueDetail,
-  ].filter(Boolean);
-
+  const { data } = item;
+  const date = dateLabels(data.pubDate);
   return {
-    title: item.data.title,
+    title: { en: data.en?.title ?? data.title, zh: data.title },
     authors: item.data.authors,
-    description: item.data.description,
+    description: { en: data.en?.description ?? data.description, zh: data.description },
     blogLink: item.data.blogLink,
     officialLink: item.data.officialLink,
     titleHref: item.data.officialLink ?? item.data.blogLink,
-    metadata: metadata.join(' · '),
+    metadata: {
+      en: [date.en, data.venue, data.venueDetail].filter(Boolean).join(' · '),
+      zh: [date.zh, data.venueZh ?? data.venue, data.venueDetailZh ?? data.venueDetail].filter(Boolean).join(' · '),
+    },
   };
 });
 const previewPosts = latestPosts.map((post, index) => ({
@@ -57,7 +59,7 @@ const previewPosts = latestPosts.map((post, index) => ({
   slug: post.slug,
   title: post.data.title,
   description: post.data.description,
-  dateLabel: post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
+  dateLabel: dateLabels(post.data.pubDate),
   excerpt: truncateText(stripMarkdown(post.body), 50),
   cover: post.data.cover ?? '',
   labels: post.data.labels,
@@ -68,23 +70,23 @@ const previewPosts = latestPosts.map((post, index) => ({
   <div class="container home-layout">
     <aside class="home-sidebar">
       <section class="profile-card sidebar-panel researcher-card">
-        <span class="section-kicker">Profile</span>
+        <span class="section-kicker"><Text en="Profile" zh="个人简介" /></span>
         <div class="profile-header">
-          <img src="/img/logo.png" alt="Zheyu Zhang avatar" class="profile-mark" />
+          <img src="/img/avatar.jpg" alt="Zheyu Zhang avatar" class="profile-mark" />
           <div class="profile-copy">
             <h1>Zheyu Zhang</h1>
-            <p class="profile-affiliation">Beijing Institute of Technology</p>
+            <p class="profile-affiliation"><Text en="Beijing Institute of Technology" zh="北京理工大学" /></p>
           </div>
         </div>
 
-        <nav class="profile-links" aria-label="Profile links">
+        <nav class="profile-links" aria-label="Profile links" data-zh-label="个人链接">
           <a href="https://sky.axono.org">
             <svg class="profile-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="9"></circle>
               <path d="M3 12h18"></path>
               <path d="M12 3c2.2 2.45 3.3 5.45 3.3 9s-1.1 6.55-3.3 9c-2.2-2.45-3.3-5.45-3.3-9S9.8 5.45 12 3Z"></path>
             </svg>
-            <span>Website</span>
+            <span><Text en="Website" zh="个人网站" /></span>
           </a>
           <a href="https://github.com/wwaawwaaee">
             <svg class="profile-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -100,14 +102,14 @@ const previewPosts = latestPosts.map((post, index) => ({
               <path d="M6.8 11v4.1c1.4 1.15 3.15 1.72 5.2 1.72s3.8-.57 5.2-1.72V11"></path>
               <path d="M20 9.4v5.25"></path>
             </svg>
-            <span>Scholar</span>
+            <span><Text en="Scholar" zh="学术主页" /></span>
           </a>
           <a href="mailto:zheyu070821@gmail.com">
             <svg class="profile-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <rect x="3.5" y="5.5" width="17" height="13" rx="1.8"></rect>
               <path d="m4.2 7 7.8 6.1L19.8 7"></path>
             </svg>
-            <span>Email</span>
+            <span><Text en="Email" zh="邮箱" /></span>
           </a>
           <a href="mailto:zheyu.zhang@bit.edu.cn">
             <svg class="profile-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -118,15 +120,15 @@ const previewPosts = latestPosts.map((post, index) => ({
               <path d="M9 12h1.4"></path>
               <path d="M13.6 12H15"></path>
             </svg>
-            <span>BIT Email</span>
+            <span><Text en="BIT Email" zh="学校邮箱" /></span>
           </a>
         </nav>
       </section>
     </aside>
 
-    <main class="home-main page-shell">
+    <div class="home-main page-shell">
       <section class="home-quote-block">
-        <blockquote class="home-quote">
+        <blockquote class="home-quote" lang="en">
           One day you'll leave this world behind<br />
           So live a life you will remember
         </blockquote>
@@ -135,15 +137,15 @@ const previewPosts = latestPosts.map((post, index) => ({
       <section class="content-card publication-section">
         <div class="section-header publication-header">
           <div>
-            <span class="section-kicker">Publication</span>
-            <h2>发表与出版</h2>
+            <span class="section-kicker"><Text en="Research" zh="研究" /></span>
+            <h2><Text en="Publications" zh="发表与出版" /></h2>
           </div>
-          <span class="publication-badge">{publicationCount === 0 ? '0 item' : `${publicationCount} item${publicationCount > 1 ? 's' : ''}`}</span>
+          <span class="publication-badge"><Text en={`${publicationCount} item${publicationCount === 1 ? '' : 's'}`} zh={`${publicationCount} 项`} /></span>
         </div>
 
         {publicationCount === 0 ? (
           <div class="publication-empty">
-            <p>现在还没有上传发表内容；可以先前往 <a href="/publication">publication 页面</a>查看归档入口。</p>
+            <p><Text en="No publications yet." zh="暂无发表内容。" /></p>
           </div>
         ) : (
           <>
@@ -151,7 +153,7 @@ const previewPosts = latestPosts.map((post, index) => ({
               {homepagePublications.map((publication) => (
                 <article class="homepage-publication-item" role="listitem">
                   <h3>
-                    {publication.titleHref ? <a href={publication.titleHref}>{publication.title}</a> : publication.title}
+                    {publication.titleHref ? <a href={publication.titleHref}><Text {...publication.title} /></a> : <Text {...publication.title} />}
                   </h3>
                   {publication.authors.length > 0 && (
                     <p class="homepage-publication-authors">
@@ -163,17 +165,17 @@ const previewPosts = latestPosts.map((post, index) => ({
                       ))}
                     </p>
                   )}
-                  {publication.metadata && <p class="homepage-publication-meta">{publication.metadata}</p>}
-                  {publication.description && <p class="homepage-publication-description">{publication.description}</p>}
+                  {publication.metadata && <p class="homepage-publication-meta"><Text {...publication.metadata} /></p>}
+                  {publication.description && <p class="homepage-publication-description"><Text {...publication.description} /></p>}
                   <div class="homepage-publication-links">
-                    {publication.blogLink && <a href={publication.blogLink}>博客解读</a>}
-                    {publication.officialLink && <a href={publication.officialLink}>官方链接</a>}
-                    {!publication.blogLink && !publication.officialLink && <a href="/publication">详情</a>}
+                    {publication.blogLink && <a href={publication.blogLink}><Text en="Read the post" zh="博客解读" /></a>}
+                    {publication.officialLink && <a href={publication.officialLink}><Text en="Official link" zh="官方链接" /></a>}
+                    {!publication.blogLink && !publication.officialLink && <a href="/publication"><Text en="Details" zh="详情" /></a>}
                   </div>
                 </article>
               ))}
             </div>
-            <p class="homepage-publication-footer"><a href="/publication">查看全部发表</a></p>
+            <p class="homepage-publication-footer"><a href="/publication"><Text en="All publications" zh="查看全部发表" /></a></p>
           </>
         )}
       </section>
@@ -181,137 +183,67 @@ const previewPosts = latestPosts.map((post, index) => ({
       <section class="content-card latest-posts-section" data-preview-posts={JSON.stringify(previewPosts)}>
         <div class="section-header">
           <div>
-            <span class="section-kicker">Blog</span>
-            <h2>最近写作</h2>
+            <span class="section-kicker"><Text en="Blog" zh="博客" /></span>
+            <h2><Text en="Recent writing" zh="最近写作" /></h2>
           </div>
-          <a href="/blog">查看全部</a>
+          <a href="/blog"><Text en="All posts" zh="查看全部" /></a>
         </div>
 
         {previewPosts.length === 0 ? (
-          <p class="posts-empty">现在还没有可以展示的文章。</p>
+          <p class="posts-empty"><Text en="No posts yet." zh="现在还没有可以展示的文章。" /></p>
         ) : (
           <div class="writing-stage">
             <div class="post-list" role="list">
               {previewPosts.map((post) => (
-                <article class:list={['post-row', 'interactive-surface', { active: post.index === 0 }]} data-preview-index={post.index}>
+                <a href={`/blog/${post.slug}`} class:list={['post-row', { active: post.index === 0 }]} data-preview-index={post.index}>
                   <div class="post-row-meta">
-                    <span>{post.dateLabel}</span>
+                    <span><Text {...post.dateLabel} /></span>
                     {post.labels.length > 0 && (
-                      <div class="label-list post-labels" aria-label="文章标签">
+                      <div class="label-list post-labels" aria-label="Article tags" data-zh-label="文章标签">
                         {post.labels.map((label) => <span class="label-pill">{label}</span>)}
                       </div>
                     )}
                   </div>
                   <div class="post-row-body">
-                    <h3><a href={`/blog/${post.slug}`}>{post.title}</a></h3>
-                    <p>{post.description}</p>
+                    <h3 class="post-title" lang="zh-CN">{post.title}</h3>
+                    <p lang="zh-CN">{post.description}</p>
                   </div>
-                </article>
+                </a>
               ))}
             </div>
 
             <div class="preview-stage-wrap">
-              <div class="preview-ghost preview-ghost-top" aria-hidden="true"></div>
-
-              <a class="preview-stage interactive-surface" href={`/blog/${previewPosts[0].slug}`}>
+              <a class="preview-stage" href={`/blog/${previewPosts[0].slug}`}>
                 <div class="preview-cover">
                   <img src={previewPosts[0].cover} alt="" class="preview-image" />
                 </div>
                 <div class="preview-content">
-                  <span class="section-kicker">封面预览</span>
-                  <p class="preview-date">{previewPosts[0].dateLabel}</p>
-                  <h3 class="preview-title">{previewPosts[0].title}</h3>
-                  <div class="label-list preview-labels" aria-label="文章标签">
+                  <span class="section-kicker"><Text en="Preview" zh="封面预览" /></span>
+                  <p class="preview-date"><Text {...previewPosts[0].dateLabel} /></p>
+                  <h3 class="preview-title" lang="zh-CN">{previewPosts[0].title}</h3>
+                  <div class="label-list preview-labels" aria-label="Article tags" data-zh-label="文章标签">
                     {previewPosts[0].labels.map((label) => <span class="label-pill">{label}</span>)}
                   </div>
-                  <p class="preview-excerpt">{previewPosts[0].excerpt}</p>
+                  <p class="preview-excerpt" lang="zh-CN">{previewPosts[0].excerpt}</p>
                 </div>
               </a>
-
-              <div class="preview-ghost preview-ghost-bottom" aria-hidden="true"></div>
             </div>
           </div>
         )}
       </section>
-    </main>
+    </div>
   </div>
 </BaseLayout>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', function () {
-    var section = document.querySelector('.latest-posts-section');
-    if (!section) return;
-
-    var rawPosts = section.getAttribute('data-preview-posts');
-    if (!rawPosts) return;
-
-    var posts = JSON.parse(rawPosts);
-    if (!posts.length) return;
-
-    var rows = Array.from(section.querySelectorAll('.post-row'));
-    var stage = section.querySelector('.preview-stage');
-    var image = section.querySelector('.preview-image');
-    var date = section.querySelector('.preview-date');
-    var title = section.querySelector('.preview-title');
-    var excerpt = section.querySelector('.preview-excerpt');
-    var labels = section.querySelector('.preview-labels');
-    var topGhost = section.querySelector('.preview-ghost-top');
-    var bottomGhost = section.querySelector('.preview-ghost-bottom');
-    var activeIndex = 0;
-
-    function setGhost(card, post) {
-      if (!card || !post) return;
-      card.style.backgroundImage = 'url("' + post.cover + '")';
-    }
-
-    function render(index) {
-      var post = posts[index];
-      if (!post || !stage || !image || !date || !title || !excerpt) return;
-
-      activeIndex = index;
-      stage.classList.remove('preview-animating');
-      void stage.offsetWidth;
-      stage.classList.add('preview-animating');
-      stage.setAttribute('href', '/blog/' + post.slug);
-      image.setAttribute('src', post.cover);
-      date.textContent = post.dateLabel;
-      title.textContent = post.title;
-      excerpt.textContent = post.excerpt;
-      if (labels) {
-        labels.replaceChildren();
-        (post.labels || []).forEach(function (label) {
-          var pill = document.createElement('span');
-          pill.className = 'label-pill';
-          pill.textContent = label;
-          labels.appendChild(pill);
-        });
-      }
-
-      rows.forEach(function (row, rowIndex) {
-        row.classList.toggle('active', rowIndex === index);
-      });
-
-      var prev = posts[(index - 1 + posts.length) % posts.length];
-      var next = posts[(index + 1) % posts.length];
-      setGhost(topGhost, prev);
-      setGhost(bottomGhost, next);
-    }
-
-    rows.forEach(function (row) {
-      var index = Number(row.getAttribute('data-preview-index'));
-      row.addEventListener('mouseenter', function () { render(index); });
-      row.addEventListener('focusin', function () { render(index); });
-    });
-
-    render(activeIndex);
-  });
+<script>
+  import '../lib/post-preview';
 </script>
 
 <style>
   .home-layout {
     display: grid;
     grid-template-columns: 210px minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: clamp(2rem, 5vw, 5.5rem);
     align-items: start;
   }
 
@@ -322,7 +254,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     gap: 0.2rem;
     margin-left: -0.7rem;
     align-self: start;
-    max-height: 38vh;
   }
 
   .home-main {
@@ -341,11 +272,12 @@ const previewPosts = latestPosts.map((post, index) => ({
   .home-quote {
     margin: 0;
     color: var(--text-primary);
-    font-size: clamp(1.1rem, 1.7vw, 1.32rem);
-    line-height: 1.5;
-    letter-spacing: -0.02em;
-    border-left: 2px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-    padding-left: 0.9rem;
+    font-family: 'Caveat Variable', 'Segoe Print', cursive;
+    font-size: clamp(1.4rem, 2.3vw, 2.15rem);
+    font-weight: 480;
+    line-height: 1.22;
+    border: 0;
+    padding-left: 0;
     font-style: normal;
   }
 
@@ -396,7 +328,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     margin-bottom: 0;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid color-mix(in srgb, var(--border-color) 82%, transparent);
     box-shadow: none;
   }
 
@@ -423,7 +354,6 @@ const previewPosts = latestPosts.map((post, index) => ({
 
   .researcher-card {
     padding: 0.15rem 0 0.15rem 0.7rem;
-    border-left: 2px solid color-mix(in srgb, var(--border-color) 86%, transparent);
     background: transparent;
     border-radius: 0;
     box-shadow: none;
@@ -481,7 +411,7 @@ const previewPosts = latestPosts.map((post, index) => ({
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 0.2s ease;
+    transition: transform var(--line-duration) ease-out;
   }
 
   .researcher-card a:hover,
@@ -506,6 +436,10 @@ const previewPosts = latestPosts.map((post, index) => ({
     background: var(--text-secondary);
   }
 
+  .section-header > a {
+    font-size: 0.88rem;
+  }
+
   .section-header {
     display: flex;
     align-items: baseline;
@@ -517,8 +451,7 @@ const previewPosts = latestPosts.map((post, index) => ({
   .publication-section {
     position: relative;
     padding-bottom: 1.1rem;
-    background: color-mix(in srgb, var(--background-color) 98%, var(--nice-div-color) 2%);
-    border-style: solid;
+    margin-bottom: 1.4rem;
   }
 
   .publication-header {
@@ -540,12 +473,10 @@ const previewPosts = latestPosts.map((post, index) => ({
 
   .homepage-publication-list {
     display: grid;
-    border-top: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
   }
 
   .homepage-publication-item {
     padding: 0.55rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
   }
 
   .homepage-publication-item h3 {
@@ -577,7 +508,7 @@ const previewPosts = latestPosts.map((post, index) => ({
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 0.22s ease;
+    transition: transform var(--line-duration) ease-out;
   }
 
   .homepage-publication-item h3 a:hover,
@@ -638,7 +569,7 @@ const previewPosts = latestPosts.map((post, index) => ({
   .homepage-publication-description {
     display: -webkit-box;
     overflow: hidden;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
   }
 
@@ -680,7 +611,7 @@ const previewPosts = latestPosts.map((post, index) => ({
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 0.22s ease;
+    transition: transform var(--line-duration) ease-out;
   }
 
   .homepage-publication-links a:hover,
@@ -711,10 +642,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     color: var(--text-secondary);
   }
 
-  .latest-posts-section {
-    border-color: color-mix(in srgb, var(--border-color) 68%, transparent);
-  }
-
   .posts-empty {
     margin-bottom: 0;
     color: var(--text-secondary);
@@ -728,22 +655,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     overflow: hidden;
   }
 
-  .label-pill {
-    flex: 0 0 auto;
-    max-width: 6.5rem;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    padding: 0.08rem 0.38rem;
-    border: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--nice-div-color) 74%, transparent);
-    color: var(--text-secondary);
-    font-size: 0.68rem;
-    line-height: 1.35;
-    letter-spacing: 0.02em;
-  }
-
   .post-list {
     display: grid;
     gap: 0.7rem;
@@ -753,7 +664,7 @@ const previewPosts = latestPosts.map((post, index) => ({
 
   .writing-stage {
     display: grid;
-    grid-template-columns: minmax(420px, 1.15fr) minmax(300px, 0.85fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
     gap: 1.15rem;
     align-items: stretch;
     min-width: 0;
@@ -771,45 +682,8 @@ const previewPosts = latestPosts.map((post, index) => ({
     min-width: 0;
     position: relative;
     overflow: hidden;
-    height: 92px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 0.62rem 0.78rem;
-    background: color-mix(in srgb, var(--background-color) 96%, var(--nice-div-color) 4%);
-    cursor: pointer;
-    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .post-row::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--background-color) 88%, transparent) 0%, transparent 52%),
-      linear-gradient(180deg, color-mix(in srgb, var(--background-color) 66%, transparent), transparent 48%);
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .post-row.active {
-    border-color: color-mix(in srgb, var(--border-color) 40%, var(--text-secondary) 60%);
-    background: color-mix(in srgb, var(--background-color) 86%, var(--nice-div-color) 14%);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.035);
-  }
-
-  .post-row:hover,
-  .post-row:focus-within {
-    border-color: color-mix(in srgb, var(--border-color) 32%, var(--text-secondary) 68%);
-    background: color-mix(in srgb, var(--background-color) 90%, var(--nice-div-color) 10%);
-    box-shadow: 0 9px 20px rgba(0, 0, 0, 0.045);
-  }
-
-  .post-row:hover::after,
-  .post-row:focus-within::after,
-  .post-row.active::after {
-    opacity: 1;
+    min-height: 82px;
+    padding: 0.78rem;
   }
 
   .post-row-meta {
@@ -840,58 +714,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     text-overflow: ellipsis;
   }
 
-  .post-row-body a {
-    position: relative;
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    background: none;
-    padding: 0;
-    box-shadow: none;
-    transform: none;
-    color: var(--text-primary);
-    text-decoration: none;
-    line-height: 1.28;
-    transition: color 0.22s ease;
-  }
-
-  .post-row-body a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -0.08rem;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.22s ease;
-  }
-
-  .post-row-body a:hover,
-  .post-row-body a:active {
-    color: var(--text-primary);
-    background: none;
-    box-shadow: none;
-    transform: none;
-  }
-
-  .post-row:hover .post-row-body a,
-  .post-row.active .post-row-body a,
-  .post-row:focus-within .post-row-body a {
-    color: var(--text-primary);
-  }
-
-  .post-row:hover .post-row-body a::after,
-  .post-row.active .post-row-body a::after,
-  .post-row:focus-within .post-row-body a::after,
-  .post-row-body a:hover::after,
-  .post-row-body a:active::after {
-    transform: scaleX(1);
-  }
-
   .post-row-body p,
   .post-row-body h3 {
     margin-bottom: 0;
@@ -916,50 +738,28 @@ const previewPosts = latestPosts.map((post, index) => ({
     overflow: hidden;
   }
 
-  .post-row.interactive-surface,
-  .post-row.interactive-surface:hover,
-  .post-row.interactive-surface:active {
-    transform: none;
-  }
-
-  .post-row.interactive-surface::before {
-    display: none;
-  }
-
-  .post-row > * {
-    position: relative;
-    z-index: 1;
-  }
-
   .preview-stage-wrap {
+    min-width: 0;
     position: relative;
     min-height: 440px;
-    padding-block: 2.6rem;
   }
 
   .preview-stage {
     position: relative;
     display: grid;
     grid-template-rows: 250px auto;
-    min-height: 100%;
+    grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
-    border-radius: 20px;
     padding: 0;
-    background: color-mix(in srgb, var(--background-color) 95%, var(--nice-div-color) 5%);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.09);
+    background: transparent;
   }
 
   .preview-stage > * {
     min-width: 0;
   }
 
-  .preview-stage.preview-animating .preview-image,
-  .preview-stage.preview-animating .preview-content {
-    animation: previewFade 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   .preview-cover {
-    aspect-ratio: 16 / 9;
+    width: 100%;
     background: color-mix(in srgb, var(--nice-div-color) 76%, transparent);
   }
 
@@ -1002,67 +802,36 @@ const previewPosts = latestPosts.map((post, index) => ({
     line-height: 1.55;
   }
 
-  .preview-ghost {
-    position: absolute;
-    right: 0;
-    width: 88%;
-    height: 66px;
-    border-radius: 14px;
-    background-color: color-mix(in srgb, var(--nice-div-color) 90%, transparent);
-    background-position: center;
-    background-size: cover;
-    filter: grayscale(1) saturate(0) brightness(0.86);
-    opacity: 0.68;
-    transform: scale(0.78);
-    transition: background-image 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  }
-
-  .preview-ghost::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(120,120,120,0.28));
-  }
-
-  .preview-ghost-top {
-    top: 0.25rem;
-  }
-
-  .preview-ghost-bottom {
-    bottom: 0.25rem;
-  }
-
-  @keyframes previewFade {
-    0% {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   @media (max-width: 960px) {
     .home-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .home-sidebar {
       position: static;
       margin-left: 0;
-      max-height: none;
+
     }
 
     .researcher-card {
-      border-left-width: 0;
       padding-left: 0;
+      text-align: center;
+    }
+
+    .profile-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1rem;
+    }
+
+    .home-quote {
+      font-size: clamp(1.15rem, 5.8vw, 1.9rem);
+      text-align: center;
     }
 
     .writing-stage {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .preview-stage-wrap {
@@ -1070,16 +839,12 @@ const previewPosts = latestPosts.map((post, index) => ({
       order: -1;
       padding-block: 0;
     }
-
-    .preview-ghost {
-      display: none;
-    }
   }
 
   @media (max-width: 768px) {
     .post-row,
     .stat-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .post-row {
@@ -1089,10 +854,6 @@ const previewPosts = latestPosts.map((post, index) => ({
     .post-row-body h3,
     .post-row-body p {
       min-height: 0;
-    }
-
-    .preview-cover {
-      aspect-ratio: 16 / 9;
     }
 
     .preview-stage {
@@ -1107,9 +868,7 @@ const previewPosts = latestPosts.map((post, index) => ({
       margin-right: 0;
     }
 
-    .profile-actions,
-    .section-header,
-    .publication-header {
+    .profile-actions {
       align-items: flex-start;
       flex-direction: column;
     }

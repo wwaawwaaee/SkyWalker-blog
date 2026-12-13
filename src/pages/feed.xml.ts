@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
-import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_AUTHOR, SITE_DESCRIPTION_ZH, SITE_TITLE } from '../consts';
 
 export const GET: APIRoute = async (context) => {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -10,7 +10,7 @@ export const GET: APIRoute = async (context) => {
 
   return rss({
     title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    description: SITE_DESCRIPTION_ZH,
     site: context.site!,
     customData: `<language>zh-cn</language>`,
     items: posts.map((post) => ({

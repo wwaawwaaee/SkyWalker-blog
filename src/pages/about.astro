@@ -1,19 +1,24 @@
 ---
+import Text from '../components/Text.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const aboutPosts = await getCollection('about');
-const about = aboutPosts[0];
-const { Content } = await about.render();
+const [english, chinese] = await Promise.all([
+  getEntry('about', 'en'),
+  getEntry('about', 'index'),
+]);
+const { Content: EnglishAbout } = await english.render();
+const { Content: ChineseAbout } = await chinese.render();
 ---
 
-<BaseLayout title={`关于 - ${SITE_TITLE}`} description={SITE_DESCRIPTION} currentPath="/about">
+<BaseLayout title={`About - ${SITE_TITLE}`} titleZh={`关于 - ${SITE_TITLE}`} description={SITE_DESCRIPTION} currentPath="/about">
   <div class="container page-shell narrow">
     <section class="content-card">
-      <span class="section-kicker">关于</span>
-      <Content />
-      <p class="back-link"><a href="/">← 返回首页</a></p>
+      <span class="section-kicker"><Text en="About" zh="关于" /></span>
+      <div data-lang="en"><EnglishAbout /></div>
+      <div data-lang="zh"><ChineseAbout /></div>
+      <p class="back-link"><a href="/"><Text en="← Back home" zh="← 返回首页" /></a></p>
     </section>
   </div>
 </BaseLayout>
