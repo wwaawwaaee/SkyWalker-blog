@@ -1,4 +1,5 @@
----
+﻿---
+import NightEvent from '../components/NightEvent.astro';
 import Text from '../components/Text.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getEntry } from 'astro:content';
@@ -13,17 +14,36 @@ const { Content: ChineseAbout } = await chinese.render();
 ---
 
 <BaseLayout title={`About - ${SITE_TITLE}`} titleZh={`关于 - ${SITE_TITLE}`} description={SITE_DESCRIPTION} currentPath="/about">
-  <div class="container page-shell narrow">
-    <section class="content-card">
+  <div class="container about-layout">
+    <section class="content-card page-shell narrow">
       <span class="section-kicker"><Text en="About" zh="关于" /></span>
       <div data-lang="en"><EnglishAbout /></div>
       <div data-lang="zh"><ChineseAbout /></div>
       <p class="back-link"><a href="/"><Text en="← Back home" zh="← 返回首页" /></a></p>
     </section>
+    <NightEvent />
   </div>
 </BaseLayout>
 
 <style>
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 712px) minmax(320px, 440px);
+    justify-content: space-between;
+    gap: clamp(2rem, 6vw, 8rem);
+    align-items: start;
+  }
+
+  .about-layout .content-card {
+    display: block;
+  }
+
+  @media (max-width: 1000px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .back-link {
     margin-top: 2em;
   }

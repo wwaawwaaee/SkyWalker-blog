@@ -1,0 +1,291 @@
+---
+import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource-variable/caveat';
+import { getImage } from 'astro:assets';
+import smile from './lies-quiet-smile.png';
+import horror from './lies-horror.png';
+import disappointed from './lies-disappointed.png';
+import resting from './lies-resting.png';
+import portrait from './echo-oc-no-hand.png';
+const art = await getImage({ src: portrait, format: 'webp', quality: 91 });
+const horrorArt = await getImage({ src: horror, width: 820, format: 'webp', quality: 90 });
+const smileArt = await getImage({ src: smile, width: 760, format: 'webp', quality: 89 });
+const disappointedArt = await getImage({ src: disappointed, width: 820, format: 'webp', quality: 90 });
+const restingArt = await getImage({ src: resting, width: 820, format: 'webp', quality: 90 });
+---
+<button lang="en" class="poster" aria-haspopup="dialog" disabled>
+  <span class="print">
+    <img src={art.src} alt="" draggable="false" width="1024" height="1536" />
+    <canvas width="360" height="360" aria-hidden="true"></canvas>
+    <span class="caption">
+      <strong>Lies</strong>
+      <span class="action">Play a game with me? ↗</span>
+    </span>
+  </span>
+</button>
+<dialog lang="en" id="echo" aria-labelledby="echo-title">
+  <div class="art" aria-hidden="true">
+    <img src={art.src} alt="" width="1024" height="1536" />
+    <img class="mood resting" src={restingArt.src} alt="" decoding="async" />
+    <img class="mood disappointed" src={disappointedArt.src} alt="" decoding="async" />
+    <img class="mood smile" src={smileArt.src} alt="" decoding="async" />
+    <img class="mood horror" src={horrorArt.src} alt="" decoding="async" />
+  </div>
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <aside class="speech">
+    <small>ZHEYU / THE HOUSE</small>
+    <p id="speech" aria-hidden="true"></p>
+    <span id="speech-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
+  </aside>
+  <section>
+    <aside id="incident" hidden aria-labelledby="incident-title">
+      <h3 id="incident-title"></h3>
+      <p id="incident-description"></p>
+      <div class="incident-choices">
+        <button type="button" id="incident-keep"></button>
+        <button type="button" id="incident-burn"></button>
+        <button type="button" id="incident-back" hidden>Back</button>
+      </div>
+    </aside>
+    <header><h2 id="echo-title">Lies</h2>
+      <small id="tier"></small>
+    </header>
+    <p>Turn every light off. Pressing a node flips it and its direct neighbors.</p>
+    <div class="board"><svg viewBox="0 0 400 400" aria-hidden="true"></svg></div>
+    <div class="stats">
+      <span>Moves <b id="moves">0</b></span>
+      <span>Minimum <b id="minimum"></b></span>
+      <span>Hand <b id="stage"></b></span>
+    </div>
+    <p id="disturbance" hidden></p>
+    <p id="report" aria-live="polite"></p>
+    <footer>
+      <button type="button" id="undo-move" hidden>Undo move</button>
+      <button id="next" hidden></button>
+    </footer>
+  </section>
+  <div id="ending" hidden tabindex="-1" aria-live="polite">
+    <small id="ending-tag">ACHIEVEMENT UNLOCKED</small>
+    <h2 id="ending-title">An Echo Remains</h2>
+    <p id="ending-note">15 perfect hands · 60 moves</p>
+    <div id="death-actions" hidden>
+      <button type="button" id="death-retry">Deal again</button>
+      <a href="/">Leave the house →</a>
+    </div>
+  </div>
+  <div id="house-rules" hidden aria-labelledby="rules-title">
+    <article class="rule-sheet">
+      <h2 id="rules-title" tabindex="-1">House Rules</h2>
+      <p class="rules-intro">You came in to get out of the rain. The door locked behind you. Zheyu will deal fifteen hands before it opens again. The house keeps every move in its ledger. The dealer says she never remembers a face.</p>
+      <ol>
+        <li><strong>Put out every red light.</strong> Touch a coin and it will flip, along with every coin directly connected to it. Dark coins can be touched too.</li>
+        <li><strong>Spend exactly the minimum.</strong> Each hand shows its move budget. You may undo a move, even after the budget runs out, until you leave that hand. A fresh deal redraws all fifteen hands.</li>
+        <li><strong>Listen before you answer.</strong> If the coins disappear, hear the offer out or decline it. You may go back before making a final choice. Some bargains let you skip a hand. Some end the night.</li>
+        <li><strong>Keep your own account.</strong> Only fifteen hands cleared by your own moves earn the perfect-run achievement. If someone offers to take your place, ask yourself when they intend to give it back.</li>
+      </ol>
+      <button type="button" id="accept-rules">I’ve read the rules →</button>
+    </article>
+  </div>
+  <div id="prologue" hidden>
+    <p class="riddle">The house remembers what you do in the dark. The woman across the table swears she doesn’t.</p>
+    <div class="gate" hidden>
+      <p>Shall the house hum while we play?</p>
+      <div class="choices">
+        <button type="button" data-sound="on">Enable sound</button>
+        <button type="button" data-sound="off">Play muted</button>
+      </div>
+    </div>
+  </div>
+  <div class="curtain" aria-hidden="true"><div class="moon"></div><strong>Lies</strong><small>Z H E Y U　 Z H A N G</small></div>
+</dialog>
+<script>
+  import { relief } from '../lib/relief';
+  import { startEcho } from '../lib/night';
+  relief(document.querySelector<HTMLCanvasElement>('.poster canvas')!);
+  startEcho();
+</script>
+<style>
+  button { color:inherit; background:none; border:none; font:inherit; }
+  .poster {
+    position:sticky;top:6.5rem;justify-self:center;width:min(100%,410px,calc(65vh - 82px));
+    aspect-ratio:2/3;touch-action:pan-y;cursor:pointer;perspective:1100px;container-type:inline-size;
+    user-select:none;
+  }
+  .poster:disabled {opacity:1;cursor:wait}
+  .print {
+    position:absolute;inset:0;transform-style:preserve-3d;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  }
+  .print img,.art img {width:100%;height:100%;object-fit:cover;display:block}
+  canvas {position:absolute;right:1.5%;top:1.8%;width:23%;transform:translateZ(32px);pointer-events:none}
+  .caption {color:white}
+  .caption strong, #echo-title, .curtain strong, #ending.lie #ending-tag {
+    font-family:'Great Vibes',cursive;
+    font-weight:400;
+    letter-spacing:normal;
+    text-transform:none;
+  }
+  .caption strong {
+    position:absolute;left:8%;top:84%;font-size:17cqw;line-height:1;
+    transform-origin:top left;transform:rotate(21deg);
+  }
+  .action {
+    position:absolute;right:0;bottom:0;padding:2% 4% 2% 7%;
+    font-size:4.1cqw;line-height:1.4;background:#090909;
+    clip-path:polygon(10% 0,100% 0,100% 100%,0 100%);transition:background .18s;
+  }
+  .poster:hover .action,.poster:focus-visible .action {background:#99111b}
+  :global(html:has(dialog[open])) {overflow:hidden}
+  dialog {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#101012;color:#f5f5f5;overflow:auto}
+  dialog::backdrop {background:#101012}
+  .art {position:fixed;inset:0 auto 0 0;width:min(43vw,66vh);aspect-ratio:2/3;top:50%;transform:translateY(-50%);}
+  .art {overflow:hidden;isolation:isolate}
+  .art > img:first-child {transform:translateZ(0)}
+  .art .mood {position:absolute;inset:0;opacity:0;transition:opacity .24s ease;pointer-events:none}
+  /* The base print stays in place. Only the registered region of each reaction is revealed. */
+  .art .mood:not(.resting) {
+    mask-image:radial-gradient(ellipse 30% 17% at 44% 42%, #000 76%, transparent 100%);
+  }
+  .art .resting {
+    clip-path:polygon(15% 36%, 38% 36%, 55% 50%, 57% 70%, 40% 89%, 12% 83%, 6% 62%);
+  }
+  dialog[data-expression="resting"] .art .resting {opacity:1}
+  dialog[data-expression="disappointed"] .art .disappointed {opacity:1}
+  dialog[data-expression="smile"] .art .smile {opacity:1;animation:smile-reveal .28s ease-out .2s both}
+  dialog[data-expression="horror"] .art .horror {opacity:1;transition-duration:.13s}
+  @keyframes smile-reveal {
+    from {opacity:0;filter:brightness(.7)}
+    to {opacity:1;filter:brightness(1)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .art .mood {transition:none}
+    dialog[data-expression="smile"] .art .smile {animation:none}
+  }
+
+  form {position:fixed;z-index:7;top:10px;right:14px;}
+  form button {width:44px;font:300 2rem system-ui;}
+  section {position:relative;width:min(46vw,530px);margin:0 auto 0 49%;padding:clamp(2rem,6vh,6rem) 0;}
+  h2 {color:inherit;font-size:clamp(2rem,5vh,4rem);line-height:1;margin:0;}
+  p {font-size:1rem;line-height:1.5;margin:.8rem 0;}
+  header,footer,.stats {display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  footer,header button,.stats,small {font:500 .85rem/1.4 system-ui;letter-spacing:.04em}
+  .stats {border-block:1px solid #f5f5f53b;padding:.8rem 0;}
+  .stats b {color:white}
+  .board {position:relative;width:min(100%,46vh);aspect-ratio:1;margin:auto;}
+  svg {width:100%;height:100%;display:block}
+  .board :global(line) {stroke:#77777b;stroke-width:1.5}
+  .board :global(line.hot) {stroke:#ce1c36;stroke-width:3}
+  .board :global(button) {border:0;background:transparent;padding:0;position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;}
+  .board :global(button) {perspective:140px}
+  .board :global(.coin) {
+    position:relative;width:65%;aspect-ratio:1;pointer-events:none;
+    transform-style:preserve-3d;
+  }
+  .board :global([aria-pressed="true"] .coin) {transform:rotateY(180deg)}
+  .board :global(.coin-face) {
+    position:absolute;inset:0;border-radius:50%;border:2px solid #ababaf;
+    background:radial-gradient(circle, #29292c 0 9%, #151517 10% 55%, #2d2d31 57% 61%, #151517 64%);
+    backface-visibility:hidden;
+  }
+  .board :global(.coin-lit) {
+    transform:rotateY(180deg);border-color:#ef7988;
+    background:radial-gradient(circle, #f0a4ac 0 9%, #b6102b 10% 55%, #e85266 57% 61%, #b6102b 64%);
+    box-shadow:0 0 14px #be102949;
+  }
+  .board :global(button.marked .coin-face) {outline:1px dashed #f5f5f5;outline-offset:3px}
+  #incident:not([hidden]) {
+    position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:start;
+    gap:.9rem;background:#101012;padding:clamp(1rem,3vw,2rem);
+  }
+  #incident h3 {font-size:clamp(1.35rem,3vw,2.4rem);margin:0;color:#f5f5f5}
+  #incident p {margin:0;color:#dedee4;max-width:35ch}
+  .incident-choices {display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.65rem}
+  .incident-choices button {border:1px solid #777;padding:.55rem .8rem;text-align:left}
+  .incident-choices button:is(:hover,:focus-visible) {background:#a0112a;border-color:#dc4b65}
+  #disturbance {color:#efacb4;font-style:italic}
+  dialog[data-expression="smile"] .speech {border-left-color:#ff2f50}
+  dialog[data-expression="horror"] .speech {border-left-color:#af1633}
+  .speech {
+    position:fixed; left:3vw; bottom:10vh; width:min(36vw, 55vh);
+    padding:1rem 1.4rem; background:#0b0b0df5; border-left:3px solid #bd1430;
+    box-shadow:0 8px 32px #0004;
+  }
+  .speech small,#tier,#ending-tag {font:600 .72rem system-ui;letter-spacing:.14em;text-transform:uppercase;color:#ccc}
+  .speech p {font-size:clamp(1rem,1.55vw,1.4rem);line-height:1.3;margin:.35rem 0;min-height:2.6em}
+  #ending:not([hidden]) {position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0c0c0efc;z-index:5;padding:2rem;outline:none}
+  #death-actions:not([hidden]) {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.2rem;margin-top:1rem}
+  #death-actions button {background:#f5f5f5;color:#101012;padding:.55rem .9rem}
+  #death-actions a {color:inherit}
+  #ending h2 {margin:.6em auto;max-width:18em}
+  #ending.lie #ending-tag {color:#eb2842;font-size:3.2rem;letter-spacing:normal}
+  #ending.lie h2 {font-style:italic;animation:arrive .45s ease-out}
+  #house-rules:not([hidden]) {
+    position:fixed;inset:0;z-index:6;overflow:auto;overscroll-behavior:contain;
+    background:#17100b;padding:clamp(1rem,5vh,3rem) max(1rem,calc((100% - 39rem)/2));
+  }
+  .rule-sheet {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.22'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 48% 43%,#f8e9c8 30%,#e2c28d 81%,#bd9056 100%);
+    color:#2c180e;padding:clamp(1.3rem,5vw,3.2rem);
+    font:550 clamp(1.2rem,3.7vw,1.43rem)/1.24 "Caveat Variable","Segoe Print",cursive;
+    box-shadow:inset 0 0 55px #66370e45,0 12px 42px #0008;
+    border:1px solid #8c6139;min-width:0;
+  }
+  .rule-sheet h2 {font:400 clamp(3rem,9vw,5.8rem)/1.1 'Great Vibes',cursive;color:#6d2020;text-align:center}
+  .rules-intro {font:inherit;border-bottom:1px solid #74503170;padding-bottom:1rem;margin-bottom:1rem}
+  .rule-sheet ol {padding-inline-start:1.4rem}
+  .rule-sheet li {margin-bottom:.85rem;line-height:inherit;padding-inline-start:.25em}
+  .rule-sheet li::marker {color:#8f2a25;font-weight:700}
+  #accept-rules {display:block;margin:1.6rem 0 0 auto;background:#682421;color:#fff3de;padding:.65rem 1.05rem}
+  #accept-rules:is(:hover,:focus-visible) {background:#421410}
+  #prologue {position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:1.6rem;padding:9vw;background:#070708;text-align:center}
+  #prologue[hidden] {display:none}
+  #prologue .riddle {margin:0;max-width:26em;font-style:italic;font-size:clamp(1.05rem,2.3vw,1.6rem);line-height:1.7;color:#e8e8ee;animation:riddleIn 5s ease-in-out both}
+  #prologue .riddle[hidden] {display:none}
+  #prologue .gate {display:grid;justify-items:center;gap:1.4rem;opacity:0}
+  #prologue .gate[hidden] {display:none}
+  #prologue .gate:not([hidden]) {animation:gateIn .7s ease-out forwards}
+  #prologue .gate > p {margin:0;font-size:clamp(.95rem,1.8vw,1.15rem);color:#c7c7cd;letter-spacing:.02em}
+  #prologue .choices {display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+  #prologue .choices button {padding:.75rem 1.25rem;border:1px solid #ffffff33;background:#101012;color:#f5f5f5;cursor:pointer;font:500 .85rem/1.4 system-ui;letter-spacing:.04em;transition:background .18s,border-color .18s,color .18s}
+  #prologue .choices button:hover,#prologue .choices button:focus-visible {background:#b6102b;border-color:#eb465a;color:#fff;outline:none}
+  .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .speech.pop {animation:speak .34s cubic-bezier(.16,.8,.3,1) both}
+  footer {justify-content:space-between}
+  #next {margin-inline-start:auto}
+  #undo-move {border:1px solid #777;text-align:center}
+  #undo-move:is(:hover,:focus-visible) {border-color:#f5f5f5}
+  .board :global(button:disabled) {opacity:1}
+  #report {font-style:italic;min-height:1.5em;color:#c6c6ca}
+  footer button {padding:.8rem;min-width:23%}
+  button:disabled {opacity:.45;cursor:default}
+  #next {background:#f5f5f5;color:#101012;min-width:36%}
+  form button:hover {color:#ce1c36}
+  .curtain {position:fixed;inset:0;display:grid;place-content:center;justify-items:center;z-index:3;overflow:hidden;background:linear-gradient(135deg,#09090a 24%,#efefef 24% 25%,#09090a 25% 71%,#96151b 71% 73%,#09090a 73%);pointer-events:none;}
+  dialog[open] .curtain {animation:cut .58s 1.08s cubic-bezier(.7,0,.2,1) forwards;}
+  .moon {position:absolute;width:min(65vw,68vh);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:#f5f5f5;overflow:hidden;}
+  .moon::before {content:'';position:absolute;inset:0;border-radius:50%;background:#121214;animation:eclipse 1.3s ease-out both;}
+  .curtain strong {position:relative;font-size:clamp(3rem,14vw,13rem);line-height:1.25;transform:rotate(-5deg);text-shadow:0 3px 14px #161313, 3px 0 #a60f28;animation:arrive .65s ease-out;}
+  .curtain small {margin-top:1rem;position:relative;color:white;}
+  @keyframes arrive {from {transform:translateX(50vw) skew(-22deg);opacity:0}}
+  @keyframes eclipse {from {transform:translate(-110%,25%)}to {transform:translate(-2%,3%)}}
+  @keyframes cut {from {clip-path:polygon(-50% 0,100% 0,150% 100%,0 100%)}to {clip-path:polygon(100% 0,100% 0,150% 100%,150% 100%);visibility:hidden}}
+  @keyframes riddleIn {0%{opacity:0;transform:translateY(10px)}14%{opacity:1;transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes gateIn {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes speak {from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.curtain{display:none} #prologue .riddle,#prologue .gate:not([hidden]),.speech.pop{animation:none} #prologue .gate{opacity:1}}
+  @media(max-width:1000px),(max-height:540px){.poster{position:relative;top:auto;width:min(100%,370px)}}
+  @media(max-width:800px){
+    .art {position:absolute;top:52px;left:5%;width:74px;transform:none}
+    #incident:not([hidden]) {padding:.8rem; gap:.65rem}
+    .speech {position:relative;left:0;bottom:0;margin:52px 5% 0 calc(5% + 74px);width:auto;min-height:111px;padding:.4rem .7rem;}
+    .speech p {font-size:.9rem;min-height:0}
+    .speech small,#tier {font-size:.62rem}
+    .board {width:min(100%,42vh)}
+    section p {font-size:.92rem}
+    #next {width:100%}
+    section {width:90%;margin:auto;padding:14px 0 24px}
+    .stats,footer {font-size:.77rem}
+  }
+</style>

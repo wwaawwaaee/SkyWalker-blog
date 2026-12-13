@@ -1,0 +1,35 @@
+<div lang="en" id="echo-award" hidden>
+  <span aria-hidden="true">◈</span> An Echo Remains
+</div>
+<div lang="en" id="echo-toast" role="status" hidden>
+  <small>LIES　 /　 ACHIEVEMENT UNLOCKED</small>
+  <strong>An Echo Remains</strong>
+  15 perfect hands · 60 moves
+</div>
+<script>
+  let returning = false;
+  let earned = false;
+  try {
+    returning = sessionStorage.getItem('echo-return') === '1';
+    sessionStorage.removeItem('echo-return');
+    earned = localStorage.getItem('echo-perfect') === '1';
+  } catch {}
+  document.getElementById('echo-award')!.hidden = !(earned || returning);
+  if (returning) {
+    const toast = document.getElementById('echo-toast')!;
+    document.body.append(toast);
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 6500);
+  }
+</script>
+<style>
+  #echo-award {text-align:center;font-size:.84rem;margin-top:.6rem}
+  #echo-award span {color:#cd2540}
+  #echo-toast {
+    position:fixed;bottom:1.5rem;right:1rem;max-width:calc(100vw - 2rem);
+    padding:1.1rem 1.5rem;background:#101012;color:white;z-index:12;
+    border-left:3px solid #cd2540;box-shadow:0 6px 32px #0003;font-size:.9rem;
+  }
+  small {font:600 .66rem system-ui;letter-spacing:.12em}
+  strong {display:block;font-size:1.35rem}
+</style>

@@ -1,0 +1,91 @@
+export type Expression = 'neutral' | 'resting' | 'disappointed' | 'smile' | 'horror';
+export type RecordChoice = 'witness' | 'signature' | 'receipt';
+
+export const evidence = {
+  witness: {
+    title: 'A voice under the table',
+    description: 'The wood knocks twice. The third knock comes from inside the coin.',
+    line: 'That was the ice. We don’t keep anyone under the table.',
+    keep: 'Listen for a name',
+    burn: 'Let the sound pass',
+    kept: 'The voice says “Zheyu.” It sounds younger than the woman across from you.',
+    burned: 'The knocking stops. She smiles a moment before it does.',
+  },
+  signature: {
+    title: 'Your side of the glass',
+    description: 'In the glass, the host is sitting where you are. Her hand moves when yours does.',
+    line: 'Everyone looks like me after the third drink.',
+    keep: 'Read the signature',
+    burn: 'Turn the glass over',
+    kept: 'The first guest signed Zheyu. The signature is in the same hand as the house rules.',
+    burned: 'The reflection stays upright after the glass goes down.',
+  },
+  receipt: {
+    title: 'The perfect receipt',
+    description: 'A slip rises through the felt. Fifteen places have been left for your moves.',
+    line: 'It’s an invoice. We only keep the drinks on file.',
+    keep: 'Read the small print',
+    burn: 'Let her take it',
+    kept: 'The receipt reads: PERFECT RUN / HOST COPY. In the margin, in pencil: Say their name.',
+    burned: 'She folds the slip. On the back, a drawing of your chair folds with it.',
+  },
+} as const;
+
+export const disturbances = [
+  { description:'Your shadow reaches for a coin before your hand does.', line:'It takes a while for the room to catch up.', face:'neutral' },
+  { description:'For a moment, the portrait has your posture.', line:'Sit however you like. It won’t help.', face:'smile' },
+  { description:'Someone has scratched an extra mark beside the door.', line:'That door hasn’t been opened in years.', face:'disappointed' },
+  { description:'The felt lifts with a breath. None of the coins move.', line:'Don’t count that as a move.', face:'neutral' },
+  { description:'The next coin lands in the silence before you touch it.', line:'Someone must have played this hand already.', face:'smile' },
+] as const;
+
+export const sideDeals = [
+  {
+    title: 'The guest at the door',
+    opening: 'Three knocks. Through the glass you see your own coat. The shadow below it faces the wrong way.',
+    greeting: 'Funny. I haven’t called the next guest yet.',
+    engage: 'Ask who’s there',
+    withdraw: 'Stay at the table',
+    refusal: 'Good. You don’t owe a door an answer.',
+    offer: 'The voice offers to play this hand for you. It asks whether it may come inside.',
+    reply: 'The house only needs to hear one invitation.',
+    safe: 'Slide this hand under the door (skip)',
+    fatal: 'Invite the guest inside',
+    escaped: 'It takes the coins through the gap. Its shadow stays on your side of the glass.',
+    deathTitle: 'Invitation Accepted',
+    death: 'The guest sits where you were. From the other side of the door you hear Zheyu ask it to play. You knock until you can’t hear your hand.',
+    lastWords: 'Two of you would be against the rules.',
+  },
+  {
+    title: 'An extra glass',
+    opening: 'A second glass appears. A tooth clicks against its rim, although the glass is empty.',
+    greeting: 'The house sends its regards. It never drinks what it pours.',
+    engage: 'Ask who it was meant for',
+    withdraw: 'Push it away',
+    refusal: 'That was the last polite thing it offered you.',
+    offer: 'On the coaster, your name has been written from the bottom up. There is a slot for the current hand.',
+    reply: 'You can pay with the hand. Or finish what the last guest started.',
+    safe: 'Pay with this hand (skip)',
+    fatal: 'Drink from the glass',
+    escaped: 'The glass fills with the reflection of all the lights you never had to put out.',
+    deathTitle: 'On the House',
+    death: 'Inside the glass, the room tilts. Outside it, Zheyu tips your chair back under the table.',
+    lastWords: 'Leave the glass. Someone else is coming.',
+  },
+  {
+    title: 'A voice on the wire',
+    opening: 'A telephone rings once. The wire runs through the wall and comes out of the mouth in the portrait.',
+    greeting: 'Nobody calls here to ask how you’re doing.',
+    engage: 'Pick up the receiver',
+    withdraw: 'Let it ring',
+    refusal: 'It’ll learn your number eventually.',
+    offer: 'The caller can erase this hand. You can hear it rehearsing your voice. It asks you to say your full name.',
+    reply: 'It only needs the name if you want a call back.',
+    safe: 'Ask for the hand, then hang up (skip)',
+    fatal: 'Give the caller your full name',
+    escaped: 'The wire goes slack. The caller keeps talking long after you hang up.',
+    deathTitle: 'No Such Caller',
+    death: 'Your name comes out of the receiver in her voice. You try to correct her. The line is dead before you can make a sound.',
+    lastWords: 'If anybody calls, you were never here.',
+  },
+] as const;

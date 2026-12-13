@@ -1,5 +1,6 @@
 ---
 import { dateLabels } from '../lib/dates';
+import EchoAward from '../components/EchoAward.astro';
 import Text from '../components/Text.astro';
 import '@fontsource-variable/caveat';
 import { getCollection } from 'astro:content';
@@ -79,6 +80,7 @@ const previewPosts = latestPosts.map((post, index) => ({
           </div>
         </div>
 
+        <EchoAward />
         <nav class="profile-links" aria-label="Profile links" data-zh-label="个人链接">
           <a href="https://sky.axono.org">
             <svg class="profile-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
