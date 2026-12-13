@@ -348,12 +348,7 @@ export function startEcho() {
     window.location.replace('/');
   }
 
-  let rulesRead=false;
-  try { rulesRead=localStorage.getItem('lies-rules-read')==='1'; } catch {}
-
   acceptRules.onclick=()=>{
-    rulesRead=true;
-    try { localStorage.setItem('lies-rules-read','1'); } catch {}
     rules.hidden=true;
     enterGame();
   };
@@ -365,13 +360,9 @@ export function startEcho() {
     soundOn=on;
     if(soundOn && (phase==='playing' || phase==='encounter')) audio.start();
     prologue.hidden=true;
-    if(!rulesRead) {
-      rules.hidden=false;
-      rules.scrollTop=0;
-      rules.querySelector<HTMLElement>('#rules-title')!.focus({preventScroll:true});
-      return;
-    }
-    enterGame();
+    rules.hidden=false;
+    rules.scrollTop=0;
+    rules.querySelector<HTMLElement>('#rules-title')!.focus({preventScroll:true});
   }
 
   function enterGame() {
