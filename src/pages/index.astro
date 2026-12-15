@@ -1,4 +1,5 @@
 ---
+import { previewCover } from '../lib/preview-cover';
 import { dateLabels } from '../lib/dates';
 import EchoAward from '../components/EchoAward.astro';
 import Text from '../components/Text.astro';
@@ -55,16 +56,16 @@ const homepagePublications = latestPublications.map((item) => {
     },
   };
 });
-const previewPosts = latestPosts.map((post, index) => ({
+const previewPosts = await Promise.all(latestPosts.map(async (post, index) => ({
   index,
   slug: post.slug,
   title: post.data.title,
   description: post.data.description,
   dateLabel: dateLabels(post.data.pubDate),
   excerpt: truncateText(stripMarkdown(post.body), 50),
-  cover: post.data.cover ?? '',
+  cover: await previewCover(post.data.cover),
   labels: post.data.labels,
-}));
+})));
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>

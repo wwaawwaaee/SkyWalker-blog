@@ -4,7 +4,7 @@ document.querySelectorAll('[data-preview-posts]').forEach((section) => {
   const stage = section.querySelector('.preview-stage');
   if (!stage) return;
 
-  const image = stage.querySelector('.preview-image');
+  let image = stage.querySelector('.preview-image');
   const labels = stage.querySelector('.preview-labels');
   const hover = matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,19 +32,22 @@ document.querySelectorAll('[data-preview-posts]').forEach((section) => {
       return pill;
     }));
 
-    // Keep the previous cover visible while the next one loads.
+    // Match the cover slot to the selected post immediately, even on a slow connection.
     const next = new Image();
-    next.src = post.cover;
-    next.decode().then(() => {
-      if (active !== index) return;
-      image.src = next.src;
-      image.style.visibility = '';
+    next.className = image.className;
+    next.alt = image.alt;
+    next.style.visibility = 'hidden';
+    next.addEventListener('load', () => {
+      // A previous request may finish after the pointer has moved to another post.
+      if (image !== next) return;
+      next.style.visibility = '';
       if (!reducedMotion.matches) {
-        image.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 190, easing: 'ease-out' });
+        next.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 190, easing: 'ease-out' });
       }
-    }).catch(() => {
-      if (active === index) image.style.visibility = 'hidden';
-    });
+    }, { once: true });
+    image.replaceWith(next);
+    image = next;
+    if (post.cover) next.src = post.cover;
   }
 
   rows.forEach((row, index) => {

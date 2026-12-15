@@ -588,6 +588,10 @@ export function startEcho() {
   });
   const poster=document.querySelector<HTMLButtonElement>('.poster')!;
   poster.onclick=()=>{
+    dialog.querySelectorAll<HTMLImageElement>('.art img[data-src]').forEach(image=>{
+      image.src=image.dataset.src!;
+      delete image.dataset.src;
+    });
     dialog.showModal();
     runIntro();
   };

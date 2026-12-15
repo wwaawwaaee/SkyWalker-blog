@@ -7,7 +7,10 @@ import horror from './lies-horror.png';
 import disappointed from './lies-disappointed.png';
 import resting from './lies-resting.png';
 import portrait from './echo-oc-no-hand.png';
-const art = await getImage({ src: portrait, format: 'webp', quality: 91 });
+const posters = await Promise.all([384, 640, 820].map(width =>
+  getImage({ src: portrait, width, format: 'webp', quality: 82 }),
+));
+const art = posters[2];
 const horrorArt = await getImage({ src: horror, width: 820, format: 'webp', quality: 90 });
 const smileArt = await getImage({ src: smile, width: 760, format: 'webp', quality: 89 });
 const disappointedArt = await getImage({ src: disappointed, width: 820, format: 'webp', quality: 90 });
@@ -15,7 +18,9 @@ const restingArt = await getImage({ src: resting, width: 820, format: 'webp', qu
 ---
 <button lang="en" class="poster" aria-haspopup="dialog" disabled>
   <span class="print">
-    <img src={art.src} alt="" draggable="false" width="1024" height="1536" />
+    <img src={posters[1].src} srcset={posters.map((image, i) => image.src + ' ' + [384, 640, 820][i] + 'w').join(', ')}
+      sizes="(max-width: 1000px) min(calc(100vw - 30px), 370px), min(410px, calc(65vh - 82px))"
+      alt="" draggable="false" width="1024" height="1536" fetchpriority="high" decoding="async" />
     <canvas width="360" height="360" aria-hidden="true"></canvas>
     <span class="caption">
       <strong>Lies</strong>
@@ -25,11 +30,11 @@ const restingArt = await getImage({ src: resting, width: 820, format: 'webp', qu
 </button>
 <dialog lang="en" id="echo" aria-labelledby="echo-title">
   <div class="art" aria-hidden="true">
-    <img src={art.src} alt="" width="1024" height="1536" />
-    <img class="mood resting" src={restingArt.src} alt="" decoding="async" />
-    <img class="mood disappointed" src={disappointedArt.src} alt="" decoding="async" />
-    <img class="mood smile" src={smileArt.src} alt="" decoding="async" />
-    <img class="mood horror" src={horrorArt.src} alt="" decoding="async" />
+    <img data-src={art.src} alt="" width="1024" height="1536" />
+    <img class="mood resting" data-src={restingArt.src} alt="" decoding="async" />
+    <img class="mood disappointed" data-src={disappointedArt.src} alt="" decoding="async" />
+    <img class="mood smile" data-src={smileArt.src} alt="" decoding="async" />
+    <img class="mood horror" data-src={horrorArt.src} alt="" decoding="async" />
   </div>
   <form method="dialog"><button aria-label="Close">×</button></form>
   <aside class="speech">

@@ -1,4 +1,5 @@
 ---
+import { previewCover } from '../../lib/preview-cover';
 import { dateLabels } from '../../lib/dates';
 import Text from '../../components/Text.astro';
 import { getCollection } from 'astro:content';
@@ -29,16 +30,16 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const previewPosts = posts.map((post, index) => ({
+const previewPosts = await Promise.all(posts.map(async (post, index) => ({
   index,
   slug: post.slug,
   title: post.data.title,
   description: post.data.description,
   dateLabel: dateLabels(post.data.pubDate),
   excerpt: truncateText(stripMarkdown(post.body), 90),
-  cover: post.data.cover ?? '',
+  cover: await previewCover(post.data.cover),
   labels: post.data.labels,
-}));
+})));
 ---
 
 <BaseLayout title={`Blog - ${SITE_TITLE}`} titleZh={`文章 - ${SITE_TITLE}`} currentPath="/blog">
